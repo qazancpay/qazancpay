@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title id="pageTitle">Qazanc Pay</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="//libtl.com/sdk.js" data-zone="10258575" data-sdk="show_10258575"></script>
+<style>
+/* --- RƏNG DƏYİŞƏNLƏRİ (VARS) - SABİT AY TEMA (DARK THEME) --- */
+:root {
+  /* DARK TEMA (Qara/Mavi-Bənövşəyi) */
+  --bg-start: #1e1e3f; /* Tünd Bənövşəyi Fon */
+  --bg-end: #2a2a5a;   /* Daha Tünd Bənövşəyi Fon */
+  --card-bg: rgba(30, 30, 60, 0.95); 
+  --card-border: rgba(255, 255, 255, 0.15);
+  --text-light: #ffffff;
+  --text-dark: #e0e0f0; /* Açıq Mavi/Bənövşəyi Mətn */
+  --accent: #9370DB; /* Orta Bənövşəyi */
+  --menu-bg: rgba(0, 0, 0, 0.3);
+  --progress-bg: rgba(255, 255, 255, 0.15);
+  --input-text: #ffffff; 
+
+  /* DARK TEMA Gradientləri */
+  --btn-gradient-start: #9370DB; /* Orta Bənövşəyi */
+  --btn-gradient-end: #4169E1; /* Kral Mavisi */
+  --btn-shadow: rgba(147, 112, 219, 0.4); 
+  --secondary-btn-gradient-start: #4169E1;
+  --secondary-btn-gradient-end: #6699ff;
+}
+
+/* --- ÜMUMİ STİLLƏR --- */
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:'Inter',sans-serif;
+  background:linear-gradient(135deg,var(--bg-start),var(--bg-end));
+  background-size:400% 400%;
+  animation:bgMove 12s ease infinite;
+  color:var(--text-dark);
+  min-height:100vh;
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent;
+  /* Dark theme üçün keçid ləğv edildi, çünki tema sabitdir */
+}
+@keyframes bgMove{
+  0%{background-position:0% 50;}
+  50%{background-position:100% 50;}
+  100%{background-position:0% 50;}
+}
+
+/* Yuxarı boşluğu azaltmaq */
+.container{max-width:480px;margin:auto;padding:20px;padding-top:20px;} 
+
+/* DİL SEÇİMİ (YENİ DÜZƏNLƏMƏ) */
+.top-controls {
+    display: flex;
+    justify-content: flex-end; /* Yalnız dil seçimi qaldı */
+    align-items: center;
+    margin-bottom: 20px;
+}
+.lang-switcher-container {
+    position: relative;
+}
+.lang-current-btn {
+    padding: 6px 10px;
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+    color: var(--text-dark);
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.3s;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    display: flex;
+    align-items: center;
+    height: 40px; 
+}
+.lang-current-btn span {
+    margin-right: 5px; 
+}
+.lang-current-btn:hover {
+    box-shadow: 0 4px 15px var(--btn-shadow);
+}
+
+.lang-dropdown {
+    position: absolute;
+    top: 100%; 
+    right: 0;
+    margin-top: 5px;
+    background: var(--card-bg);
+    border-radius: 10px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    overflow: hidden;
+    z-index: 10;
+    min-width: 60px;
+    display: none;
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--card-border);
+}
+.lang-dropdown.show {
+    display: block;
+}
+.lang-dropdown button {
+    width: 100%;
+    padding: 8px 15px;
+    border: none;
+    background: none;
+    color: var(--text-dark);
+    font-weight: 600;
+    text-align: center; 
+    cursor: pointer;
+    transition: background 0.2s;
+    display: block; 
+}
+
+.lang-dropdown button:hover, .lang-dropdown button.active {
+    background: var(--accent);
+    color: var(--text-light);
+}
+
+.page{display:none;animation:fadeIn .4s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+/* Balans və Kart Dizaynı */
+.balance-card, .ad-card, .task-card, .referral-card{
+  background:var(--card-bg);
+  border-radius:25px;
+  padding:20px 18px;
+  margin-bottom:20px;
+  box-shadow:0 12px 40px rgba(0,0,0,0.25);
+  backdrop-filter:blur(14px);
+  text-align:center;
+  border:1px solid var(--card-border);
+  transition: background-color 0.5s, box-shadow 0.5s;
+}
+.balance-card h3{font-size:16px;color:var(--accent);margin-bottom:8px;letter-spacing:0.5px;}
+.balance-card .amount{font-size:32px;font-weight:700;margin-top:5px;color:var(--text-dark);text-shadow:0 2px 5px rgba(0,0,0,0.1);}
+.balance-card .usd{font-size:14px;color:var(--text-dark);opacity:0.7;margin-top:4px;}
+
+/* Metod Siyahısı */
+.method-list{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;justify-content:space-between;}
+.method{
+    flex:1 1 calc(50% - 10px);
+    padding:14px;
+    border-radius:14px;
+    background:linear-gradient(90deg,var(--btn-gradient-start),var(--btn-gradient-end)); 
+    color:var(--text-light);
+    text-align:center;
+    font-weight:700;
+    cursor:pointer;
+    transition:0.3s;
+    display:flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100px;
+    position: relative;
+}
+.method:hover{transform:scale(1.03);box-shadow:0 0 10px rgba(0,0,0,0.2);}
+.method-logo{
+    width: 50px;       
+    height: 50px;      
+    margin-bottom: 6px;
+    border-radius: 8px; 
+    object-fit: contain; 
+    background-color: #fff;
+    padding: 4px; 
+}
+.method-logo.bank-logo {
+    border-radius: 6px; 
+    padding: 2px;
+}
+.method-text {
+    font-size: 14px;
+}
+.min-withdraw-label {
+    position: absolute;
+    bottom: 5px;
+    right: 5px;
+    font-size: 10px;
+    font-weight: 600;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.4);
+    padding: 1px 4px;
+    border-radius: 4px;
+}
+.ad-card{margin-bottom:12px;}
+.ad-card h2{font-size:18px;color:var(--text-dark);margin-bottom:6px;}
+.ad-card p{margin:4px 0;color:var(--text-dark);font-size:13px;}
+.task-card{margin-bottom:10px;}
+.task-card h2{font-size:16px;color:var(--text-dark);margin-bottom:4px;}
+.task-card p{margin:2px 0;color:var(--text-dark);font-size:12px;}
+.task-card button{width:100%;margin-top:8px;padding:10px;font-size:13px;font-weight:700;border:none;border-radius:12px;background:linear-gradient(90deg,var(--secondary-btn-gradient-start),var(--secondary-btn-gradient-end)); 
+    color:var(--text-light);cursor:pointer;transition:0.3s;}
+.task-card button:hover{transform:scale(1.03);box-shadow:0 0 20px rgba(63, 110, 217, 0.6);}
+/* Düzəliş: Tamamlanmış düymənin CSS-i */
+.task-card button.completed{background:gray !important;box-shadow:none !important;cursor:not-allowed !important;pointer-events:none !important;opacity:0.55;}
+/* Gözləmə CSS-i */
+.task-card button.waiting {
+    background: #FFD700 !important; /* Qızılı sarı */
+    color: #1F2937 !important;
+    cursor: wait !important;
+    opacity: 0.9;
+}
+
+.stats{display:flex;justify-content:space-around;margin-top:12px;}
+.stat{background:var(--progress-bg);border-radius:10px;padding:10px 16px;}
+.stat span{display:block;font-size:16px;font-weight:700;color:var(--text-dark);}
+.stat label{font-size:11px;color:var(--text-dark);opacity:0.7;}
+.progress{height:10px;background:var(--progress-bg);border-radius:6px;overflow:hidden;margin-top:12px;}
+.progress-fill{height:100%;background:var(--accent);width:0%;transition:width .4s;} 
+.ad-btn{width:100%;margin-top:12px;padding:12px;font-size:14px;font-weight:700;border:none;border-radius:14px;color:var(--text-light);cursor:pointer;transition:0.3s;background:linear-gradient(90deg,var(--btn-gradient-start),var(--btn-gradient-end));box-shadow:0 0 16px var(--btn-shadow);}
+.ad-btn:hover:not(.waiting){transform:scale(1.03);box-shadow:0 0 20px var(--btn-shadow);}
+
+/* NAVİQASİYA PANELİ DÜZƏLİŞLƏRİ */
+.menu{
+    position:fixed;
+    bottom:15px;
+    left:50%;
+    transform:translateX(-50%);
+    width:92%;
+    max-width:450px; 
+    display:flex;
+    justify-content:space-around;
+    background:var(--menu-bg);
+    padding:8px 6px; 
+    border-radius:22px;
+    box-shadow:0 6px 20px rgba(0,0,0,.3);
+    backdrop-filter:blur(8px);
+}
+.menu button{
+    flex:1 1 30%; /* 3 düyməyə görə tənzimləndi */
+    margin:0 4px; 
+    padding:10px 4px; 
+    border:none;
+    border-radius:16px;
+    background:linear-gradient(90deg,var(--btn-gradient-start),var(--btn-gradient-end));
+    color:var(--text-light);
+    font-weight:600; 
+    font-size: 11px; 
+    white-space: nowrap; 
+    overflow: hidden; 
+    text-overflow: ellipsis; 
+    transition:0.3s;
+}
+.menu button.active{
+    background:linear-gradient(90deg,var(--secondary-btn-gradient-start),var(--secondary-btn-gradient-end));
+    box-shadow:0 0 18px rgba(63, 110, 217, 0.6);
+}
+
+#form{display:none;margin-top:12px;}
+#form input{
+    width:100%;
+    padding:12px;
+    margin:6px 0;
+    border-radius:12px;
+    border:1px solid var(--card-border);
+    background:var(--card-bg);
+    color:var(--input-text); 
+}
+#form input::placeholder {
+    color: var(--input-text); 
+    opacity: 0.5; 
+}
+#form button{width:100%;padding:14px;margin-top:8px;border:none;border-radius:14px;background:linear-gradient(90deg,var(--secondary-btn-gradient-start),var(--secondary-btn-gradient-end));color:var(--text-light);font-weight:700;cursor:pointer;}
+.alert{margin-top:6px;padding:10px;border-radius:10px;display:none;}
+.alert.error{background:#f8d7da;color:#842029;}
+.alert.success{background:#d1e7dd;color:#0f5132;}
+
+/* Dinamik Timer Bar üçün CSS */
+.timer-bar-container {
+  height: 6px;
+  width: 0%;
+  border-radius: 4px;
+  margin-top: 6px;
+  /* Animasiya üçün yumşaq keçid */
+  transition: width 1s linear; 
+}
+
+#loadingScreen{position:fixed;top:0; left:0;width:100%; height:100%;background:radial-gradient(circle at 20% 20%, #4e4376, #2b5876 70%);display:flex;justify-content:center;align-items:center;z-index:99999;backdrop-filter:blur(6px);animation:fadeBg 6s linear infinite;transition:opacity .7s ease;}
+@keyframes fadeBg{0%{filter:brightness(1);}50%{filter:brightness(1.3);}100%{filter:brightness(1);}}
+.loader-box{text-align:center;animation:fadeIn .8s ease;position:relative;}
+.shine-circle{position:absolute;width:220px; height:220px;top:-70px; left:50%;transform:translateX(-50%);background:radial-gradient(circle, rgba(255,255,255,0.35), transparent 80%);filter:blur(40px);animation:pulse 3s infinite ease-in-out;}
+@keyframes pulse{0%,100%{opacity:.4;}50%{opacity:1;}}
+/* YENİLƏNDİ: Qazanc AZ -> Qazanc Pay, Rənglər dəyişdi */
+.loader-title{font-size:40px;font-weight:900;color:#6C63FF; letter-spacing:2px;text-shadow:0 0 12px #8E2DE2, 0 0 35px rgba(74, 0, 224, 0.9);margin-bottom:32px;}
+.loader-bar{width:300px;height:16px;border-radius:20px;background:rgba(255,255,255,0.15);overflow:hidden;position:relative;box-shadow:0 0 14px rgba(255,255,255,0.3);}
+.loader-fill{height:100%;width:0%;border-radius:20px;background:linear-gradient(90deg,#4e54c8,#8f94fb,#a8a4ff); animation:fillAnim 3s forwards ease-in-out;}
+@keyframes fillAnim{from{width:0%;}to{width:100%;}}
+.glow{position:absolute;top:0; left:0;width:100%; height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.9),transparent);animation:shine 1.6s infinite;}
+@keyframes shine{0%{transform:translateX(-100%);}100%{transform:translateX(100%);}}
+.loader-text{margin-top:14px;font-size:17px;color:#fff;letter-spacing:1px;animation:blink 1.4s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.5;}}
+</style>
+</head>
+<body id="body">
+<div id="loadingScreen">
+  <div class="loader-box">
+    <div class="shine-circle"></div>
+    <div class="loader-title">Qazanc Pay</div> 
+    <div class="loader-bar">
+      <div class="loader-fill"></div>
+      <div class="glow"></div>
+    </div>
+    <div class="loader-text" data-translate-key="loading">Yüklənir...</div>
+  </div>
+</div>
+
+<div class="container">
+  
+  <div class="top-controls">
+    <div class="lang-switcher-container">
+        <button class="lang-current-btn" onclick="toggleDropdown()">
+            <span id="currentLangDisplay">AZ</span>
+            <span id="langArrow"></span>
+        </button>
+        <div class="lang-dropdown" id="langDropdown">
+            <button onclick="setLang('az')" id="langAzBtn">AZ</button>
+            <button onclick="setLang('en')" id="langEnBtn">EN</button>
+            <button onclick="setLang('tr')" id="langTrBtn">TR</button>
+            <button onclick="setLang('ru')" id="langRuBtn">RU</button>
+        </div>
+    </div>
+  </div>
+  
+  <div id="adsPage" class="page active">
+    <div class="balance-card">
+      <h3 data-translate-key="currentBalance">Balans</h3>
+      <div class="amount"><span id="balance">0.0000</span> <span id="currencySymbol">₼</span></div>
+      <div class="usd"><span id="secondaryCurrencySymbol">$</span><span id="secondaryBalance">0.0000</span> <span id="secondaryCurrencyText">USD</span></div>
+    </div>
+
+    <div class="ad-card">
+      <h2 data-translate-key="dailyAds">Günlük Reklamlar</h2>
+      <p data-translate-key="adReward">Hər reklama görə <b>0.001 ₼</b> qazanın</p> 
+      <div class="stats">
+        <div class="stat"><span id="adsCount">0</span><label data-translate-key="watched">İzlənən</label></div>
+        <div class="stat"><span data-translate-key="maxCount">100</span><label data-translate-key="maximum">Maksimum</label></div>
+      </div>
+      <div class="progress"><div class="progress-fill" id="progress"></div></div>
+      <p style="margin-top:6px;" data-translate-key="progressText">İrəliləyiş: <span id="progressTextSpan">0/100</span></p>
+      <button id="adBtn" class="ad-btn" data-translate-key="watchAd">Reklam İzle</button>
+      <div id="msg"></div>
+    </div>
+  </div>
+
+  <div id="tasksPage" class="page">
+    <div class="task-card">
+      <h2 data-translate-key="joinGroupTaskTitle">Qrupa Qoşul</h2>
+      <p data-translate-key="taskReward1">Bu qrupa qoşul və <b>0.1 ₼</b> qazan!</p> 
+      <button id="joinBtn" data-translate-key="joinGroup">Qrupa Qoşul</button>
+    </div>
+    </div>
+  
+  <div id="walletPage" class="page">
+    <div class="balance-card">
+      <h3 data-translate-key="withdrawBalance">Balans</h3>
+      <div class="amount"><span id="balance2">0.0000</span> <span id="currencySymbol2">₼</span></div>
+      <div class="usd"><span id="secondaryCurrencySymbol2">$</span><span id="secondaryBalance2">0.0000</span> <span id="secondaryCurrencyText2">USD</span></div>
+    </div>
+    <h2 style="text-align:center;margin-bottom:12px;color:var(--text-dark);" data-translate-key="withdrawTitle">Çıxarış</h2>
+    <div class="method-list" id="methods">
+      
+      <div class="method" data-type="m10">
+          <img src="https://i.postimg.cc/Kj94hVNG/unnamed.png" alt="M10 Logo" class="method-logo">
+          <span class="method-text">M10</span>
+          <span class="min-withdraw-label" data-min-key="m10">3 ₼</span> 
+      </div>
+      <div class="method" data-type="azercell">
+          <img src="https://i.postimg.cc/qM5gmPqZ/applogo512.png" alt="Azercell Logo" class="method-logo">
+          <span class="method-text">Azercell</span>
+          <span class="min-withdraw-label" data-min-key="azercell">3 ₼</span>
+      </div>
+      <div class="method" data-type="bakcell">
+          <img src="https://i.postimg.cc/Pqmx5N49/images.jpg" alt="Bakcell Logo" class="method-logo">
+          <span class="method-text">Bakcell</span>
+          <span class="min-withdraw-label" data-min-key="bakcell">3 ₼</span>
+      </div>
+      <div class="method" data-type="nar">
+          <img src="https://i.postimg.cc/4NmxhWPy/images.png" alt="Nar Logo" class="method-logo">
+          <span class="method-text">Nar</span>
+          <span class="min-withdraw-label" data-min-key="nar">3 ₼</span>
+      </div>
+      <div class="method" data-type="bank">
+          <img src="https://i.postimg.cc/L6H0yWwZ/42492-bank-1024.png" alt="Bank Logo" class="method-logo bank-logo">
+          <span class="method-text" data-translate-key="bankCard">Bank</span>
+          <span class="min-withdraw-label" data-min-key="bank">3 ₼</span>
+      </div>
+      <div class="method" data-type="usdt">
+          <img src="https://i.postimg.cc/X7HxsY98/Tether-USDT-Logo.png" alt="USDT Logo" class="method-logo">
+          <span class="method-text">USDT</span>
+          <span class="min-withdraw-label" data-min-key="usdt">17 ₼</span> 
+      </div>
+    </div>
+    <div class="form" id="form">
+      <button id="backBtn" style="background:none;border:none;color:var(--accent);font-weight:700;">⬅ <span data-translate-key="back">Geri</span></button>
+      <input id="details" placeholder="">
+      <input id="amount" type="number" placeholder="Məbləğ">
+      <button id="withdrawBtn" data-translate-key="withdraw">Çıxarış Et</button>
+      <div id="alert" class="alert"></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="menu">
+  <button onclick="showPage('adsPage',this)" class="active" data-translate-key="home">Ev</button>
+  <button onclick="showPage('tasksPage',this)" data-translate-key="tasks">Görevler</button>
+  <button onclick="showPage('walletPage',this)" data-translate-key="wallet">Cüzdan</button>
+  </div>
+<script>
+// --- YERLİ SAXLAMA KÖMƏKÇİLƏRİ ---
+function safeGet(k,d=0){try{return JSON.parse(localStorage.getItem(k))??d;}catch{return d;}}
+function safeSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+
+// --- TEMA İDARƏETMƏSİ SİLİNDİ, ÇÜNKİ YALNIZ DARK TEMA QALDI ---
+
+// --- VALYUTA VƏ MƏZƏNNƏLƏR ---
+const EXCHANGE_RATES = {
+    AZN_TO_USD: 0.59, 
+    AZN_TO_TRY: 25.00,  
+    AZN_TO_RUB: 46.45 
+};
+const CURRENCIES = {
+    'az': { main: 'AZN', symbol: '₼', secondary: 'USD', secondarySymbol: '$' },
+    'tr': { main: 'TRY', symbol: '₺', secondary: 'USD', secondarySymbol: '$' },
+    'en': { main: 'USD', symbol: '$', secondary: 'AZN', secondarySymbol: '₼' },
+    'ru': { main: 'RUB', symbol: '₽', secondary: 'USD', secondarySymbol: '$' }
+};
+
+// YENİLƏNDİ: Reklam Qazancı
+const AZN_REWARD = 0.001; 
+// YENİLƏNDİ: Tək Tapşırıq Qazancı
+const AZN_TASK_REWARDS = [0.1]; 
+// YENİLƏNDİ: Minimum limitlər AZN ilə (3₼, USDT istisna olmaqla)
+const AZN_MIN_WITHDRAW = { m10: 3, azercell: 3, bakcell: 3, nar: 3, bank: 3, usdt: 17 }; 
+
+// --- TƏRCÜMƏ MƏLUMATLARI (DİL SÖZLÜYÜ) ---
+function getLocalizedReward(lang) {
+    let reward = AZN_REWARD;
+    let symbol = CURRENCIES[lang].symbol;
+    let currency = CURRENCIES[lang].main;
+    // Formatlama AZN üçün xüsusi olaraq 4 rəqəm saxlanıldı
+    let format = (val) => val.toFixed(4); 
+
+    if (lang === 'tr') {
+        reward = AZN_REWARD * EXCHANGE_RATES.AZN_TO_TRY;
+        format = (val) => val.toFixed(3); // Məsələn 0.025
+    } else if (lang === 'en') {
+        reward = AZN_REWARD * EXCHANGE_RATES.AZN_TO_USD;
+        format = (val) => val.toFixed(5); // Məsələn 0.00059
+    } else if (lang === 'ru') {
+        reward = AZN_REWARD * EXCHANGE_RATES.AZN_TO_RUB;
+        format = (val) => val.toFixed(3); // Məsələn 0.046
+    }
+    
+    return {
+        reward: reward,
+        formattedReward: format(reward),
+        symbol: symbol,
+        currency: currency
+    };
+}
+
+function getLocalizedTaskReward(lang, aznReward) {
+    let symbol = CURRENCIES[lang].symbol;
+    let format = (val) => val.toFixed(2); 
+
+    let localizedReward = aznReward;
+
+    if (lang === 'tr') {
+        localizedReward = aznReward * EXCHANGE_RATES.AZN_TO_TRY;
+    } else if (lang === 'en') {
+        localizedReward = aznReward * EXCHANGE_RATES.AZN_TO_USD;
+        format = (val) => val.toFixed(3);
+    } else if (lang === 'ru') {
+        localizedReward = aznReward * EXCHANGE_RATES.AZN_TO_RUB;
+    }
+    
+    return `<b>${format(localizedReward)} ${symbol}</b>`;
+}
+
+const TRANSLATIONS = {
+    'az': {
+        pageTitle: 'Qazanc Pay',
+        loading: 'Yüklənir...',
+        currentBalance: 'Balans',
+        withdrawBalance: 'Balans',
+        dailyAds: 'Günlük Reklamlar',
+        adReward: (r) => `Hər reklama görə ${r} qazanın`, 
+        watched: 'İzlənən',
+        maximum: 'Maksimum',
+        maxCount: '100',
+        progressText: 'İrəliləyiş: ',
+        watchAd: 'Reklam İzle',
+        adLimitReached: '📣 Gündəlik limitə çatdınız!',
+        watching: 'İzlənir...',
+        rewardAdded: (r) => `✅ ${r} əlavə olundu!`, 
+        wait: '⏳ {s}s gözləyin',
+        
+        // YENİ TAPŞIRIQ TƏRCÜMƏLƏRİ
+        joinGroupTaskTitle: 'Qrupa Qoşul',
+        taskReward1: (r) => `Bu qrupa qoşul və ${r} qazan!`,
+        joinGroup: 'Qrupa Qoşul',
+        
+        withdrawTitle: 'Çıxarış',
+        bankCard: 'Bank Kartı',
+        back: 'Geri',
+        withdraw: 'Çıxarış Et',
+        methodError: 'Metod seçin',
+        detailsError: 'Detalları daxil edin',
+        amountError: 'Məbləği düzgün daxil edin',
+        minAmount: (min) => `Minimum məbləğ ${min}`, 
+        balanceError: 'Balans kifayət etmir',
+        withdrawSuccess: '✅ Çıxarış göndərildi! 48 saat ərzində yerinə yetiriləcək.',
+        home: 'Ev',
+        tasks: 'Görevler',
+        wallet: 'Cüzdan',
+        placeholderDetails_m10: '10 rəqəmli nömrə',
+        placeholderDetails_azercell: '050xxxxxxx',
+        placeholderDetails_bakcell: '055xxxxxxx',
+        placeholderDetails_nar: '070xxxxxxx',
+        placeholderDetails_bank: '16 rəqəmli kart nömrəsi',
+        placeholderDetails_usdt: 'TON adresi',
+        placeholderAmount: 'Məbləğ',
+        completed: 'Tamamlandı', 
+    },
+    'en': {
+        pageTitle: 'Qazanc Pay',
+        loading: 'Loading...',
+        currentBalance: 'Balance',
+        withdrawBalance: 'Balance',
+        dailyAds: 'Daily Ads',
+        adReward: (r) => `Earn ${r} for each ad`, 
+        watched: 'Watched',
+        maximum: 'Maximum',
+        maxCount: '100',
+        progressText: 'Progress: ',
+        watchAd: 'Watch Ad',
+        adLimitReached: '📣 Daily limit reached!',
+        watching: 'Watching...',
+        rewardAdded: (r) => `✅ ${r} added!`, 
+        wait: '⏳ {s}s wait',
+        
+        // YENİ TAPŞIRIQ TƏRCÜMƏLƏRİ
+        joinGroupTaskTitle: 'Join Group',
+        taskReward1: (r) => `Join this group and earn ${r}!`,
+        joinGroup: 'Join Group',
+        
+        withdrawTitle: 'Withdrawal',
+        bankCard: 'Bank Card',
+        back: 'Back',
+        withdraw: 'Withdraw',
+        methodError: 'Select a method',
+        detailsError: 'Enter details',
+        amountError: 'Enter correct amount',
+        minAmount: (min) => `Minimum amount ${min}`,
+        balanceError: 'Insufficient balance',
+        withdrawSuccess: '✅ Withdrawal sent! It will be executed within 48 hours.',
+        home: 'Home',
+        tasks: 'Tasks',
+        wallet: 'Wallet',
+        placeholderDetails_m10: '10 digit M10 number',
+        placeholderDetails_azercell: '050xxxxxxx',
+        placeholderDetails_bakcell: '055xxxxxxx',
+        placeholderDetails_nar: '070xxxxxxx',
+        placeholderDetails_bank: '16 digit card number',
+        placeholderDetails_usdt: 'TON address',
+        placeholderAmount: 'Amount',
+        completed: 'Completed', 
+    },
+    'tr': {
+        pageTitle: 'Qazanc Pay',
+        loading: 'Yükleniyor...',
+        currentBalance: 'Bakiye',
+        withdrawBalance: 'Bakiye',
+        dailyAds: 'Günlük Reklamlar',
+        adReward: (r) => `Her reklam için ${r} kazanın`, 
+        watched: 'İzlenen',
+        maximum: 'Maksimum',
+        maxCount: '100',
+        progressText: 'İlerleme: ',
+        watchAd: 'Reklam İzle',
+        adLimitReached: '📣 Günlük sınıra ulaştınız!',
+        watching: 'İzleniyor...',
+        rewardAdded: (r) => `✅ ${r} eklendi!`, 
+        wait: '⏳ {s}sn bekleyin',
+        
+        // YENİ TAPŞIRIQ TƏRCÜMƏLƏRİ
+        joinGroupTaskTitle: 'Gruba Katıl',
+        taskReward1: (r) => `Bu gruba katıl ve ${r} kazan!`,
+        joinGroup: 'Gruba Katıl',
+        
+        withdrawTitle: 'Para Çekme',
+        bankCard: 'Banka Kartı',
+        back: 'Geri',
+        withdraw: 'Para Çek',
+        methodError: 'Yöntem seçin',
+        detailsError: 'Bilgileri girin',
+        amountError: 'Miktarı doğru girin',
+        minAmount: (min) => `Minimum miktar ${min}`,
+        balanceError: 'Yetersiz bakiye',
+        withdrawSuccess: '✅ Çekim talebi gönderildi! 48 saat içinde tamamlanacaktır.',
+        home: 'Ana Sayfa',
+        tasks: 'Görevler',
+        wallet: 'Cüzdan',
+        placeholderDetails_m10: '10 haneli M10 numarası',
+        placeholderDetails_azercell: '050xxxxxxx',
+        placeholderDetails_bakcell: '055xxxxxxx',
+        placeholderDetails_nar: '070xxxxxxx',
+        placeholderDetails_bank: '16 haneli kart numarası',
+        placeholderDetails_usdt: 'TON adresi',
+        placeholderAmount: 'Miktar',
+        completed: 'Tamamlandı', 
+    },
+    'ru': { 
+        pageTitle: 'Qazanc Pay',
+        loading: 'Загрузка...',
+        currentBalance: 'Баланс',
+        withdrawBalance: 'Баланс',
+        dailyAds: 'Ежедневная Реклама',
+        adReward: (r) => `Зарабатывайте ${r} за каждую рекламу`, 
+        watched: 'Просмотрено',
+        maximum: 'Максимум',
+        maxCount: '100',
+        progressText: 'Прогресс: ',
+        watchAd: 'Смотреть Рекламу',
+        adLimitReached: '📣 Достигнут дневной лимит!',
+        watching: 'Просмотр...',
+        rewardAdded: (r) => `✅ ${r} добавлено!`, 
+        wait: '⏳ {s}с ожидайте',
+        
+        // YENİ TAPŞIRIQ TƏRCÜMƏLƏRİ
+        joinGroupTaskTitle: 'Вступить в Группу',
+        taskReward1: (r) => `Вступите в эту группу и заработайте ${r}!`,
+        joinGroup: 'Вступить в Группу',
+        
+        withdrawTitle: 'Вывод Средств',
+        bankCard: 'Банковская Карта',
+        back: 'Назад',
+        withdraw: 'Вывести',
+        methodError: 'Выберите способ',
+        detailsError: 'Введите данные',
+        amountError: 'Введите правильную сумму',
+        minAmount: (min) => `Минимальная сумма ${min}`,
+        balanceError: 'Недостаточно средств',
+        withdrawSuccess: '✅ Заявка отправлена! Будет исполнена в течение 48 часов.',
+        home: 'Главная',
+        tasks: 'Задания',
+        wallet: 'Кошелек',
+        placeholderDetails_m10: '10-значный номер M10',
+        placeholderDetails_azercell: '050xxxxxxx',
+        placeholderDetails_bakcell: '055xxxxxxx',
+        placeholderDetails_nar: '070xxxxxxx',
+        placeholderDetails_bank: '16-значный номер карты',
+        placeholderDetails_usdt: 'TON адрес',
+        placeholderAmount: 'Сумма',
+        completed: 'Выполнено', 
+    }
+};
+
+let currentLang = localStorage.getItem('lang') || 'az';
+
+const LIMIT = 100;
+const BAL_KEY='bal',COUNT_KEY='cnt',RESET_KEY='resetTime';
+const JOIN_KEY='joinedGroup1'; 
+
+let bal=parseFloat(safeGet(BAL_KEY,0));
+let cnt=parseInt(safeGet(COUNT_KEY,0));
+let resetTime=safeGet(RESET_KEY,null);
+
+function getNextResetTime(){
+  const now=new Date();
+  const AZ_OFFSET=4;
+  let resetUTC=new Date(Date.UTC(
+    now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(),
+    23-AZ_OFFSET,0,0,0
+  ));
+  if(now.getTime()>resetUTC.getTime()){resetUTC.setUTCDate(resetUTC.getUTCDate()+1);}
+  return resetUTC.getTime();
+}
+
+if(!resetTime||Date.now()>resetTime){
+  cnt=0;
+  resetTime=getNextResetTime();
+  safeSet(RESET_KEY,resetTime);
+  safeSet(COUNT_KEY,cnt);
+}
+
+// Balansın və Valyutanın göstərilməsi
+function update(){
+  const lang = currentLang;
+  const rates = EXCHANGE_RATES;
+  const currencyInfo = CURRENCIES[lang];
+  
+  let mainBalance = bal;
+  let secondaryBalance = bal;
+  
+  let mainSymbol = currencyInfo.symbol;
+  let secondarySymbol = currencyInfo.secondarySymbol;
+  let secondaryText = currencyInfo.secondary;
+
+  let mainFormat = (val) => val.toFixed(4);
+  let secondaryFormat = (val) => val.toFixed(4);
+  
+  // Balansı cari dilin valyutasına çeviririk
+  if (lang === 'tr') {
+      mainBalance = bal * rates.AZN_TO_TRY;
+      secondaryBalance = bal * rates.AZN_TO_USD;
+      mainFormat = (val) => val.toFixed(2);
+      secondaryFormat = (val) => val.toFixed(4);
+  } else if (lang === 'en') {
+      mainBalance = bal * rates.AZN_TO_USD;
+      if (currencyInfo.secondary === 'AZN') {
+          secondaryBalance = bal; 
+      }
+      mainFormat = (val) => val.toFixed(4);
+      secondaryFormat = (val) => val.toFixed(4);
+  } else if (lang === 'ru') { 
+      mainBalance = bal * rates.AZN_TO_RUB;
+      secondaryBalance = bal * rates.AZN_TO_USD;
+      mainFormat = (val) => val.toFixed(2);
+      secondaryFormat = (val) => val.toFixed(4);
+  } else { // AZ
+      mainBalance = bal;
+      secondaryBalance = bal * rates.AZN_TO_USD;
+  }
+  
+  // Əsas balans
+  document.getElementById('balance').textContent = mainFormat(mainBalance);
+  document.getElementById('balance2').textContent = mainFormat(mainBalance);
+  document.getElementById('currencySymbol').textContent = mainSymbol;
+  document.getElementById('currencySymbol2').textContent = mainSymbol;
+  
+  // Köməkçi balans (USD/AZN)
+  document.getElementById('secondaryBalance').textContent = secondaryFormat(secondaryBalance);
+  document.getElementById('secondaryBalance2').textContent = secondaryFormat(secondaryBalance);
+  document.getElementById('secondaryCurrencySymbol').textContent = secondarySymbol;
+  document.getElementById('secondaryCurrencySymbol2').textContent = secondarySymbol;
+  document.getElementById('secondaryCurrencyText').textContent = secondaryText;
+  document.getElementById('secondaryCurrencyText2').textContent = secondaryText;
+
+  document.getElementById('adsCount').textContent=cnt;
+  document.getElementById('progress').style.width=(cnt/LIMIT*100)+'%';
+  const progressTextSpan = document.getElementById('progressTextSpan');
+  if(progressTextSpan) progressTextSpan.textContent = `${cnt}/${LIMIT}`;
+  safeSet(BAL_KEY,bal);
+  safeSet(COUNT_KEY,cnt);
+}
+
+// Tapşırıqlar düymələrini fərdi olaraq yeniləyən funksiya
+function updateTaskButtons() {
+    const t = TRANSLATIONS[currentLang];
+    
+    // YENİLƏNDİ: Yalnız 1 task var
+    const task = taskButtons[0];
+    const btn = document.getElementById(task.id);
+    if (!btn) return;
+
+    // Mükafat mətnini yenilə
+    const taskRewardKey = `taskReward1`;
+    const localizedRewardText = getLocalizedTaskReward(currentLang, AZN_TASK_REWARDS[0]);
+    const rewardEl = btn.parentElement.querySelector(`p[data-translate-key="${taskRewardKey}"]`);
+    if (rewardEl) {
+        rewardEl.innerHTML = t[taskRewardKey](localizedRewardText);
+    }
+    
+    if (localStorage.getItem(task.key)){
+        btn.classList.remove('waiting'); 
+        btn.classList.add('completed');
+        btn.textContent = t.completed;
+        btn.disabled = true; 
+    } else {
+        if (!btn.classList.contains('waiting')) {
+             btn.classList.remove('completed');
+             btn.disabled = false;
+             
+             const key = btn.getAttribute('data-translate-key');
+             if(t[key]) {
+                 btn.textContent = t[key];
+             }
+        }
+    }
+}
+
+// Minimum çıxarış məbləğini formatlayan funksiya
+function getLocalizedMinAmount(methodType, lang) {
+    const aznMin = AZN_MIN_WITHDRAW[methodType];
+    const currencyInfo = CURRENCIES[lang];
+    let minAmount = aznMin;
+    let format = (val) => val.toFixed(2); 
+
+    if (lang === 'tr') {
+        minAmount = aznMin * EXCHANGE_RATES.AZN_TO_TRY;
+    } else if (lang === 'en') {
+        minAmount = aznMin * EXCHANGE_RATES.AZN_TO_USD;
+        format = (val) => val.toFixed(4);
+    } else if (lang === 'ru') {
+        minAmount = aznMin * EXCHANGE_RATES.AZN_TO_RUB;
+    } else { // AZN üçün
+        format = (val) => val.toFixed(0); 
+        // USDT üçün AZN olaraq 17₼ göstərsin.
+        if (methodType === 'usdt') format = (val) => val.toFixed(0);
+    }
+    
+    return `${format(minAmount)} ${currencyInfo.symbol}`;
+}
+
+// Çıxarış forması üçün placeholder-ləri təyin edir
+function setPlaceholders(methodType) {
+    const t = TRANSLATIONS[currentLang];
+    const currency = CURRENCIES[currentLang].main;
+    
+    const localizedMinAmount = getLocalizedMinAmount(methodType, currentLang);
+    const minText = t.minAmount(localizedMinAmount);
+    
+    const detailsKey = `placeholderDetails_${methodType}`;
+    
+    details.placeholder = t[detailsKey] || '';
+    
+    const minTextOnly = localizedMinAmount.trim(); 
+    amount.placeholder = `${t.placeholderAmount} (${currency}) - ${minTextOnly}`;
+}
+
+// Tərcümələri tətbiq edir
+function applyTranslations(lang) {
+    const t = TRANSLATIONS[lang];
+    if (!t) return;
+
+    document.getElementById('pageTitle').textContent = t.pageTitle;
+    document.getElementById('currentLangDisplay').textContent = lang.toUpperCase(); 
+    document.getElementById('langArrow').textContent = '⬇️'; 
+
+    document.getElementById('langAzBtn').classList.remove('active');
+    document.getElementById('langEnBtn').classList.remove('active');
+    document.getElementById('langTrBtn').classList.remove('active');
+    document.getElementById('langRuBtn')?.classList.remove('active');
+    
+    const langBtnId = `lang${lang.charAt(0).toUpperCase() + lang.slice(1)}Btn`;
+    const activeBtn = document.getElementById(langBtnId);
+    if(activeBtn) {
+        activeBtn.classList.add('active');
+    }
+
+    const rewardInfo = getLocalizedReward(lang);
+    
+    document.querySelectorAll('[data-translate-key]').forEach(el => {
+        const key = el.getAttribute('data-translate-key');
+        if (typeof t[key] === 'function') {
+             // Reklam mükafatı
+             if (key === 'adReward') {
+                const formattedRewardText = `<b>${rewardInfo.formattedReward} ${rewardInfo.symbol}</b>`;
+                el.innerHTML = t[key](formattedRewardText);
+             } 
+             // YENİ TAPŞIRIQ MÜKAFATI
+             else if (key === 'taskReward1') { 
+                 const localizedRewardText = getLocalizedTaskReward(currentLang, AZN_TASK_REWARDS[0]);
+                 el.innerHTML = t[key](localizedRewardText);
+             }
+
+        } else if (t[key]) {
+            el.innerHTML = t[key];
+        }
+    });
+    
+    // Tapşırıq mükafatlarını yenilə
+    updateTaskButtons(); 
+
+    // Çıxarış metodları üzərindəki minimum məbləğləri yenilə
+    document.querySelectorAll('.min-withdraw-label').forEach(label => {
+        const methodType = label.getAttribute('data-min-key');
+        if (methodType) {
+            label.textContent = getLocalizedMinAmount(methodType, lang);
+        }
+    });
+    
+    const progressTextSpan = document.getElementById('progressTextSpan');
+    if(progressTextSpan) {
+        progressTextSpan.textContent = `${cnt}/${LIMIT}`;
+    }
+    
+    update(); // Valyutaları yenilə
+
+    document.querySelectorAll('.menu button').forEach(button => {
+        const key = button.getAttribute('data-translate-key');
+        if (key && t[key]) {
+            button.textContent = t[key];
+        }
+    });
+    
+    if (document.getElementById('form').style.display === 'block' && type) {
+        setPlaceholders(type);
+    }
+}
+
+// Açılan menyu funksiyası
+function toggleDropdown() {
+    const dropdown = document.getElementById('langDropdown');
+    dropdown.classList.toggle('show');
+    document.getElementById('langArrow').textContent = dropdown.classList.contains('show') ? '▲' : '⬇️'; 
+}
+
+function setLang(lang) {
+    currentLang = lang;
+    localStorage.setItem('lang', lang);
+    
+    document.getElementById('langArrow').textContent = ''; 
+    
+    applyTranslations(lang);
+    toggleDropdown(); 
+}
+
+// Reklam düyməsi Funksiyası
+const adBtn=document.getElementById('adBtn'), msg=document.getElementById('msg');
+adBtn.onclick=()=>{
+  const t = TRANSLATIONS[currentLang];
+  const rewardInfo = getLocalizedReward(currentLang);
+  
+  if(cnt>=LIMIT){ msg.textContent=t.adLimitReached; return; }
+  
+  adBtn.disabled=true; 
+  adBtn.classList.add('waiting');
+  
+  let s=10; // Geri sayım saniyəsi
+  
+  // Mesaj və Timer Barı ilkin vəziyyətdə göstər
+  msg.innerHTML=`<span>${t.wait.replace('{s}', s)}</span><div id="timerBar" class="timer-bar-container"></div>`;
+
+  // Reklamı göstər (mümkünsə)
+  try{if(typeof show_10258575==='function'){show_10258575();}}catch(e){} // YENİ REKLAM SKRİPTİ ZONASI
+  
+  let rewarded = false; 
+
+  const tInterval=setInterval(()=>{
+    s--;
+    const timerBar=document.getElementById('timerBar');
+    
+    if(timerBar){
+        const progressPercentage = (10 - s) / 10 * 100;
+        const hue = (10 - s) * 36; 
+        const color = `hsl(${hue}, 85%, 50%)`; 
+        
+        timerBar.style.width=`${progressPercentage}%`;
+        timerBar.style.background=color; 
+        timerBar.style.boxShadow = `0 0 8px ${color}`; 
+    }
+    
+    // PUL ƏLAVƏ EDİLMƏSİ (1 saniyə keçdikdə, yəni s==9 olanda)
+    if(s === 9 && !rewarded) { 
+        bal+=AZN_REWARD; // Balans həmişə AZN ilə artırılır
+        cnt++; 
+        update(); 
+        rewarded = true; 
+        
+        // Mükafat mesajını yaradırıq
+        const rewardMsgElement = document.createElement('div');
+        const formattedRewardText = `<b>${rewardInfo.formattedReward} ${rewardInfo.symbol}</b>`;
+        rewardMsgElement.innerHTML = t.rewardAdded(formattedRewardText);
+        rewardMsgElement.style.marginTop = '10px';
+        rewardMsgElement.style.fontWeight = 'bold';
+        rewardMsgElement.id = 'rewardMsg';
+        msg.appendChild(rewardMsgElement); 
+        
+        // MÜKAFAT MESAJININ GİZLƏDİLMƏSİ (2 saniyə sonra)
+        setTimeout(() => {
+            const currentRewardMsg = document.getElementById('rewardMsg');
+            if (currentRewardMsg) {
+                 currentRewardMsg.remove();
+            }
+        }, 2000); 
+    }
+    
+    // Geri sayım mətnini yeniləyirik
+    const msgSpan = msg.querySelector('span');
+    if (msgSpan) msgSpan.textContent = t.wait.replace('{s}', s);
+    
+    // 10 saniyə bitdikdə
+    if(s<=0){
+      clearInterval(tInterval);
+      
+      adBtn.disabled=false;
+      adBtn.classList.remove('waiting');
+      
+      msg.textContent = ''; 
+    }
+  },1000);
+};
+
+
+// --- TAPŞIRIQLAR FUNKSİYALARI ---
+// YENİLƏNDİ: Yalnız tək bir tapşırıq var, 5 saniyəlik gözləmə.
+const taskButtons = [
+    { id: 'joinBtn', key: JOIN_KEY, reward: AZN_TASK_REWARDS[0], url: 'https://t.me/qazancpay', waitTime: 5000 }
+];
+
+// Bütün tapşırıqları dövr edib klik funksiyasını əlavə edirik
+taskButtons.forEach(task => {
+    const btn = document.getElementById(task.id);
+    if (!btn) return;
+    
+    // Yüklənmə zamanı ilkin yoxlama
+    if (localStorage.getItem(task.key)){
+        const completedText = TRANSLATIONS[currentLang].completed;
+        btn.classList.add('completed');
+        btn.textContent = completedText;
+        btn.disabled=true;
+    }
+    
+    btn.onclick = () => {
+        if (localStorage.getItem(task.key) || btn.disabled) {
+            return; 
+        }
+        
+        const t = TRANSLATIONS[currentLang];
+
+        window.open(task.url, '_blank');
+        
+        btn.disabled = true;
+        btn.classList.add('waiting'); 
+        
+        let s = task.waitTime / 1000;
+        
+        const updateWaitingText = () => {
+             btn.textContent = t.wait.replace('{s}', s);
+             s--;
+        };
+        
+        updateWaitingText(); // Birinci dəfə dərhal göstər
+        
+        const waitInterval = setInterval(() => {
+            if (s >= 0) {
+                 updateWaitingText();
+            } else {
+                 clearInterval(waitInterval);
+                 
+                 // Balans həmişə AZN ilə artırılır
+                 bal += task.reward; 
+                 safeSet(BAL_KEY, bal);
+                 
+                 localStorage.setItem(task.key, '1');
+                 
+                 update();
+                 
+                 btn.classList.remove('waiting');
+                 btn.classList.add('completed');
+                 btn.textContent = t.completed;
+                 btn.disabled = true;
+                 
+                 console.log(`✅ +${task.reward} ₼ əlavə olundu!`);
+            }
+        }, 1000); // Hər saniyə yenilə
+
+    };
+});
+
+
+// Səhifə Naviqasiyası
+function showPage(id, btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.menu button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  
+  if (id === 'tasksPage') {
+    updateTaskButtons();
+  }
+}
+
+// Cüzdan çıxarış sistemi
+const methods = document.querySelectorAll('.method');
+const form = document.getElementById('form');
+const details = document.getElementById('details');
+const amount = document.getElementById('amount');
+const alertBox = document.getElementById('alert');
+let type = '';
+
+methods.forEach(m=>{
+  m.onclick=()=>{
+    type=m.dataset.type;
+    document.getElementById('methods').style.display='none';
+    form.style.display='block';
+    setPlaceholders(type);
+    details.value='';
+    amount.value='';
+    alertBox.style.display='none';
+  };
+});
+
+document.getElementById('backBtn').onclick=()=>{
+  form.style.display='none';
+  document.getElementById('methods').style.display='flex';
+  alertBox.style.display='none';
+  type='';
+};
+
+document.getElementById('withdrawBtn').onclick=()=>{
+  const det = details.value.trim();
+  const amt = parseFloat(amount.value);
+  alertBox.style.display='none';
+  const t = TRANSLATIONS[currentLang];
+  const currencyInfo = CURRENCIES[currentLang];
+
+  if(!type){ showErr(t.methodError); return; }
+  if(!det){ showErr(t.detailsError); return; }
+  if(isNaN(amt) || amt <= 0){ showErr(t.amountError); return; }
+  
+  // Minimal məbləği cari valyutaya çevir
+  const aznMin = AZN_MIN_WITHDRAW[type];
+  let minAmount = aznMin;
+  
+  if (currentLang === 'tr') {
+    minAmount = aznMin * EXCHANGE_RATES.AZN_TO_TRY;
+  } else if (currentLang === 'en') {
+    minAmount = aznMin * EXCHANGE_RATES.AZN_TO_USD;
+  } else if (currentLang === 'ru') {
+    minAmount = aznMin * EXCHANGE_RATES.AZN_TO_RUB;
+  }
+  
+  // Cari balansı cari valyutaya çevir
+  let currentBalanceInLang = bal; 
+  if (currentLang === 'tr') {
+      currentBalanceInLang = bal * EXCHANGE_RATES.AZN_TO_TRY;
+  } else if (currentLang === 'en') {
+      currentBalanceInLang = bal * EXCHANGE_RATES.AZN_TO_USD;
+  } else if (currentLang === 'ru') {
+      currentBalanceInLang = bal * EXCHANGE_RATES.AZN_TO_RUB;
+  }
+  
+  // Minimum limit yoxlaması
+  if(amt < minAmount){ showErr(t.minAmount(getLocalizedMinAmount(type, currentLang))); return; }
+  
+  // Balans yoxlaması
+  if(amt > currentBalanceInLang){ showErr(t.balanceError); return; }
+
+  // Çıxarılacaq məbləği AZN-ə çevir (Çünki balans AZN-də saxlanılır)
+  let withdrawalAmountInAZN = amt;
+  if (currentLang === 'tr') {
+    withdrawalAmountInAZN = amt / EXCHANGE_RATES.AZN_TO_TRY;
+  } else if (currentLang === 'en') {
+    withdrawalAmountInAZN = amt / EXCHANGE_RATES.AZN_TO_USD;
+  } else if (currentLang === 'ru') {
+    withdrawalAmountInAZN = amt / EXCHANGE_RATES.AZN_TO_RUB;
+  }
+
+  // Çıxarışın göndərilməsi simulyasiyası
+  bal -= withdrawalAmountInAZN; // AZN-də çıxarış
+  safeSet(BAL_KEY,bal);
+  update();
+
+  alertBox.textContent=t.withdrawSuccess;
+  alertBox.className='alert success';
+  alertBox.style.display='block';
+
+  // Formanı bağla və metodları geri göstər
+  setTimeout(()=>{
+    form.style.display='none';
+    document.getElementById('methods').style.display='flex';
+    alertBox.style.display='none';
+    type='';
+  }, 2000);
+  
+};
+
+function showErr(msg){
+  alertBox.textContent=msg;
+  alertBox.className='alert error';
+  alertBox.style.display='block';
+}
+
+// --- İLKİN YÜKLƏNMƏ VƏ LOADING SCREEN MƏNTİQİ ---
+
+// Funksionallığı yüklə
+update();
+applyTranslations(currentLang); 
+
+// Loading Screen-i 3 saniyədən sonra bağla
+setTimeout(()=>{
+  const s=document.getElementById("loadingScreen");
+  s.style.opacity="0";
+  setTimeout(()=>s.style.display="none",700);
+},3000);
+</script>
+</body>
+</html>
